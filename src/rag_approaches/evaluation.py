@@ -64,7 +64,7 @@ def run(approaches: list[str], question_ids: list[str] | None = None) -> None:
             source = q["expected_sources"][0] if q["category"] == "filtered" else None
             try:
                 result = rag.query(q["question"], source=source)
-            except Exception as exc:  # noqa: BLE001 - keep going; one throttled call shouldn't sink a 30-question run
+            except Exception as exc:  # noqa: BLE001 - keep going; one throttled call shouldn't sink a whole run
                 print(f"  [{name}] {q['id']} FAILED: {exc}")
                 continue
             verdict = judge(q, result.answer)
@@ -101,6 +101,8 @@ def _summarise(name: str, rows: list[dict]) -> dict:
         "n": len(rows),
         "correctness_mean": round(statistics.mean(scores), 2) if scores else None,
         "multi_hop_correctness": _mean([r["correctness"] for r in answerable if r["category"] == "multi-hop"]),
+        # Global = corpus-wide themes, the question type GraphRAG is designed for.
+        "global_correctness": _mean([r["correctness"] for r in answerable if r["category"] == "global"]),
         "source_hit_rate": round(sum(r["source_hit"] for r in answerable) / max(1, len(answerable)), 2),
         "refusal_accuracy": round(sum(bool(r["declined"]) for r in negatives) / len(negatives), 2) if negatives else None,
         "latency_p50_ms": lat[len(lat) // 2],
@@ -110,6 +112,8 @@ def _summarise(name: str, rows: list[dict]) -> dict:
         # Multi-hop only: did retrieval cover ALL expected sources (not just one)?
         "multi_hop_full_coverage": _mean([float(set(r["expected_sources"]) <= set(r["sources_retrieved"]))
                                           for r in answerable if r["category"] == "multi-hop"]),
+        "global_full_coverage": _mean([float(set(r["expected_sources"]) <= set(r["sources_retrieved"]))
+                                       for r in answerable if r["category"] == "global"]),
         "avg_input_tokens": round(statistics.mean(r["result"]["usage"]["input_tokens"] for r in rows)),
         "avg_output_tokens": round(statistics.mean(r["result"]["usage"]["output_tokens"] for r in rows)),
         "avg_llm_calls": round(statistics.mean(r["result"]["usage"]["llm_calls"] for r in rows), 2),
