@@ -48,6 +48,12 @@ variable "agent_package_path" {
   default     = "../../build/agent_package.zip"
 }
 
+variable "enable_agentcore" {
+  description = "Deploy the optional AgentCore Runtime hosting of the agent (modules/agentcore)."
+  type        = bool
+  default     = true
+}
+
 variable "agent_retriever" {
   description = "Which retriever the deployed agent's search tool uses: \"kb\" or \"diy\"."
   type        = string
