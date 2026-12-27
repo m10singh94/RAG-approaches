@@ -1,9 +1,7 @@
 # Public documents used as the knowledge base. Nothing here is committed to git: `rag download` fetches
 # into data/raw (gitignored) so the repo never redistributes third-party content.
-#
-# Deliberately NOT included (not publicly licensed): The Phoenix Project (commercial novel) and the
-# TOGAF standard (requires registration with The Open Group). The eval set has "unanswerable" questions
-# about both, to check each approach admits when the corpus doesn't cover something.
+# Not included (not openly licensed): The Phoenix Project and TOGAF. The eval's "unanswerable" questions
+# ask about both.
 
 sources:
   wellarchitected:

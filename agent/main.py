@@ -1,8 +1,4 @@
-"""AgentCore Runtime entrypoint. Wraps the same LangGraph agent the local `agentic` approach uses.
-
-Packaged by scripts/build_agent_package.py (deps + src/rag_approaches + this file) and deployed by Terraform
-as a direct-code-deployment runtime (no container image needed).
-"""
+"""AgentCore Runtime entrypoint: wraps the `agentic` agent. Built by scripts/build_agent_package.py."""
 
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 

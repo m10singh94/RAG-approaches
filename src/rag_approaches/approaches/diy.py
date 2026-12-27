@@ -101,9 +101,9 @@ class DiyFanoutRag(DiyRag):
     """DIY + one filtered search per source, merged, then a single LLM call.
 
     The control for the agent: single searches let the source with the most similar wording crowd out the
-    others (Q1 returned 0 SRE chunks even at k=30). Fan-out guarantees every source a share, without an agent
-    loop. If this matches the agent on cross-source questions, the agent's edge there is the *search
-    strategy*, not agency. The trade-off: it always pays for every source, even on single-source questions.
+    others. Fan-out guarantees every source a share, without an agent loop. If this matches the agent on
+    cross-source questions, the agent's edge there is the *search strategy*, not agency. The trade-off:
+    it always pays for every source, even on single-source questions.
     """
 
     name = "diy-fanout"
