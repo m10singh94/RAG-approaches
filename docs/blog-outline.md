@@ -1,18 +1,22 @@
-# Blog outline: DIY RAG vs. Bedrock Knowledge Bases vs. agentic RAG on AgentCore
+# Blog outline: DIY RAG vs. Bedrock Knowledge Bases vs. agentic RAG vs. GraphRAG
 
-Working title: **"Three ways to do RAG on AWS, and why they aren't really three alternatives"**
+Working title: **"Four ways to do RAG on AWS, and why they aren't really four alternatives"**
+
+Compared: `diy`, `kb-rag`, `agentic`, `graph`. Controls: `kb`, `diy-fanout`. AgentCore is an aside about hosting
+(decided 2026-12-27: it runs the same agent, so it isn't a RAG approach).
 
 ## 1. Hook (about 150 words)
 - Everyone asks "Knowledge Bases or AgentCore?". They solve different layers: retrieval vs. orchestration.
-- What we built: one corpus (Well-Architected, Prescriptive Guidance, SRE book), 31 questions, five configurations, measured results.
+- What we built: one corpus (Well-Architected, Prescriptive Guidance, SRE book), 37 questions, four approaches plus two controls, measured results.
 
-## 2. The three approaches in one picture
+## 2. The four approaches in one picture
 - The mermaid diagram from the README. Explain "you own / AWS owns" for each.
 - Snippets:
   - DIY retrieval: `DiyRag.retrieve` (embed, then `query_vectors`): `src/rag_approaches/approaches/diy.py`
   - KB retrieval: `KnowledgeBaseRag.retrieve` (one `retrieve` call), then `_retrieve_and_generate`
   - Agent: the `search_knowledge_base` tool and the 5-line graph in `agentic.py`
-  - AgentCore: `agent/main.py`, about 10 lines wrapping the same graph
+  - GraphRAG: extraction prompt, the neighbour-scoring loop and community matching in `graph.py`
+  - Aside, AgentCore: `agent/main.py`, about 10 lines wrapping the same graph
 
 ## 3. Setup and fairness
 - Corpus and licensing (why Phoenix Project and TOGAF are out, and how that became the "unanswerable" test).
@@ -30,14 +34,16 @@ Working title: **"Three ways to do RAG on AWS, and why they aren't really three 
 | diy | | | | | | | | |
 | kb | | | | | | | | |
 | kb-rag | | | | | | | | |
-| agentic (local) | | | | | | | | |
-| agentcore | | | | | | | | |
+| agentic | | | | | | | | |
+| graph | | | | | | | | |
 
 Things to look for:
 - `diy` vs. `kb`: same prompt, so any gap is retrieval and chunking implementation.
 - `kb` vs. `kb-rag`: what you give up (prompt control, token visibility) for zero generation code.
 - single-hop vs. multi-hop: where the agent earns its extra LLM calls.
-- `agentic` vs. `agentcore`: pure hosting overhead (cold start, network). The trace shows `overhead_ms`.
+- `graph` on `global` questions (`global_correctness`, `global_full_coverage`): does structure beat a flat top-5?
+  Also its one-off indexing cost vs. per-query cost.
+- Aside, `agentic` vs. `agentcore`: pure hosting overhead (cold start, network). The trace shows `overhead_ms`.
   Measured on 2026-10-18 in Sydney: a new session (cold microVM) added ~4.9 s; reusing the session added ~0.1 s.
   Eval design: warm up once, reuse a session, and report cold-start latency as a separate number.
 
@@ -78,11 +84,13 @@ Possible next control: a single LLM call that rewrites the query per source befo
 ## 7. Decision guide
 - **DIY:** custom chunking or hybrid search or reranking, multi-tenant filtering, an existing vector DB, cost tuning at scale.
 - **Knowledge Bases:** fastest path to production RAG over S3, Confluence, SharePoint or web content; standard chunking is fine.
-- **Agentic on AgentCore:** multi-step or comparative questions, retrieval as one tool among many, need for sessions,
+- **GraphRAG:** corpus-wide themes and concept-linked passages; pays an LLM pass over every chunk up front.
+  Managed KB GraphRAG needs Neptune Analytics (paid plan only in the new AWS experience).
+- **Agentic (hosted on AgentCore in production):** multi-step or comparative questions, retrieval as one tool among many, need for sessions,
   memory, identity and observability. Not for simple FAQ lookups.
 - **Hybrid (common in practice):** a KB as the retrieval tool inside an AgentCore agent, which is what this repo deploys.
 
 ## 8. Demo
-- Streamlit "Compare approaches" mode: one question, three columns, trace and cost under each. GIF or screenshots.
+- Streamlit "Compare approaches" mode: one question, four columns, trace and cost under each. GIF or screenshots.
 
 ## 9. Wrap-up and repo link

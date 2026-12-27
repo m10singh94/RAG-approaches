@@ -8,7 +8,9 @@ APPROACHES = {
     "kb": "Knowledge Base: Retrieve API + same prompt as DIY",
     "kb-rag": "Knowledge Base: managed RetrieveAndGenerate",
     "agentic": "Agentic: LangGraph agent, run locally",
-    "agentcore": "Agentic: same LangGraph agent on AgentCore Runtime",
+    "graph": "GraphRAG: DIY knowledge graph + community summaries",
+    # Hosting, not a RAG approach: the same agent as `agentic`, run on AgentCore Runtime (README appendix).
+    "agentcore": "Hosting: the agentic agent on AgentCore Runtime",
 }
 
 
@@ -29,6 +31,10 @@ def get_approach(name: str):
         from rag_approaches.approaches.agentic import AgenticRag
 
         return AgenticRag()
+    if name == "graph":
+        from rag_approaches.approaches.graph import GraphRag
+
+        return GraphRag()
     if name == "agentcore":
         from rag_approaches.approaches.agentcore_remote import AgentCoreRag
 

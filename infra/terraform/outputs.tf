@@ -25,7 +25,7 @@ output "kb_data_source_id" {
 }
 
 output "agent_runtime_arn" {
-  value = try(aws_bedrockagentcore_agent_runtime.rag_agent[0].agent_runtime_arn, null)
+  value = try(module.agentcore[0].agent_runtime_arn, null)
 }
 
 output "generation_model_id" {

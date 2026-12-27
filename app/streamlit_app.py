@@ -81,7 +81,7 @@ with st.sidebar:
     if mode == "Chat":
         selected = [st.selectbox("Approach", list(APPROACHES), format_func=lambda k: APPROACHES[k])]
     else:
-        selected = st.multiselect("Approaches", list(APPROACHES), default=["diy", "kb", "agentic"],
+        selected = st.multiselect("Approaches", list(APPROACHES), default=["diy", "kb-rag", "agentic", "graph"],
                                   format_func=lambda k: APPROACHES[k])
     top_k = st.slider("Top-k chunks", 1, 15, s.top_k)
     source = SOURCES[st.selectbox("Source filter", list(SOURCES))]
@@ -90,7 +90,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.session_state.agentcore_session = f"rag-approaches-chat-{uuid.uuid4()}"
 
-st.title("RAG on AWS: DIY vs. Knowledge Bases vs. AgentCore")
+st.title("RAG on AWS: DIY vs. Knowledge Bases vs. agentic vs. GraphRAG")
 
 # ---- chat -------------------------------------------------------------------------------------------------
 if "messages" not in st.session_state:

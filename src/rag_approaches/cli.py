@@ -4,8 +4,9 @@
     (terraform apply)  &&  rag tf-outputs
     rag index-diy                        # approach 1: embed + write to S3 Vectors
     rag kb-upload && rag kb-sync         # approach 2: upload to S3 + KB ingestion job
+    rag index-graph                      # approach 4: entity extraction + communities (after index-diy)
     rag ask -a agentic "..."             # try any approach
-    rag eval -a diy,kb,kb-rag,agentic,agentcore
+    rag eval -a diy,diy-fanout,kb,kb-rag,agentic,graph
     rag cost-model --vectors 30000
 """
 
@@ -44,6 +45,21 @@ def _index_diy(_args) -> None:
 
     usage = DiyRag().build_index()
     print(f"Embedded {usage.embedding_tokens:,} tokens")
+
+
+def _index_graph(args) -> None:
+    from rag_approaches.approaches import graph
+    from rag_approaches.pricing import _model_prices
+
+    usage = graph.extract(max_docs=args.max_docs) if args.stage in ("extract", "all") else None
+    if args.stage in ("build", "all"):
+        usage = usage or graph.Usage()
+        graph.build(usage)
+    if usage:
+        m = _model_prices(graph.EXTRACTION_MODEL)
+        cost = usage.input_tokens / 1e6 * m["input_per_mtok"] + usage.output_tokens / 1e6 * m["output_per_mtok"]
+        print(f"  {usage.llm_calls} LLM calls, {usage.input_tokens:,} in / {usage.output_tokens:,} out tokens "
+              f"(~${cost:.2f}), {usage.embedding_tokens:,} embedding tokens")
 
 
 def _kb_upload(_args) -> None:
@@ -105,6 +121,10 @@ def main() -> None:
     sub.add_parser("prepare", help="extract text into data/processed").set_defaults(func=_prepare)
     sub.add_parser("tf-outputs", help="save terraform outputs to config/").set_defaults(func=_tf_outputs)
     sub.add_parser("index-diy", help="build the DIY S3 Vectors index").set_defaults(func=_index_diy)
+    p = sub.add_parser("index-graph", help="build the GraphRAG knowledge graph (needs index-diy first)")
+    p.add_argument("--stage", choices=["extract", "build", "all"], default="all")
+    p.add_argument("--max-docs", type=int, help="only the first N documents (for a cheap pilot)")
+    p.set_defaults(func=_index_graph)
     sub.add_parser("kb-upload", help="upload processed corpus to the KB bucket").set_defaults(func=_kb_upload)
     sub.add_parser("kb-sync", help="run a Knowledge Base ingestion job").set_defaults(func=_kb_sync)
     sub.add_parser("models", help="list Claude inference profiles in the Region").set_defaults(func=_models)
@@ -117,7 +137,7 @@ def main() -> None:
     p.set_defaults(func=_ask)
 
     p = sub.add_parser("eval", help="run the eval set")
-    p.add_argument("-a", "--approaches", default="diy,diy-fanout,kb,kb-rag,agentic")
+    p.add_argument("-a", "--approaches", default="diy,diy-fanout,kb,kb-rag,agentic,graph")
     p.add_argument("--ids", help="comma-separated question ids (default: all)")
     p.set_defaults(func=_eval)
 
