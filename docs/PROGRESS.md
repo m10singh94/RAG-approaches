@@ -14,7 +14,8 @@ machine. Findings for the blog itself are in [blog-outline.md](blog-outline.md).
 
 **Status (2026-12-27):** infrastructure deployed in `ap-southeast-2`; both vector indexes loaded; GraphRAG
 (`graph`) added and its graph built (section 6); AgentCore moved to an optional Terraform module and out of the
-comparison. **Next:** check the eval questions by hand, then run `rag eval`.
+comparison. This work is on the `graphrag` branch (pushed; not yet merged into `main`). **Next:** check the eval
+questions by hand, then run `rag eval`.
 
 **What's compared:** `diy`, `kb-rag`, `agentic`, `graph`. Controls: `kb` (same prompt as `diy`, only retrieval
 differs) and `diy-fanout` (per-source search without an agent). Hosting appendix: `agentcore`.
